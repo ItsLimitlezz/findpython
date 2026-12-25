@@ -1,0 +1,48 @@
+name: Trial
+on:
+  push:
+    branches: ["try/windows"]
+jobs:
+  search:
+    name: ${{ matrix.variant }} ${{ matrix.n }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {variant: before, n: 1}
+          - {variant: before, n: 2}
+          - {variant: before, n: 3}
+          - {variant: before, n: 4}
+          - {variant: after, n: 1}
+          - {variant: after, n: 2}
+          - {variant: after, n: 3}
+          - {variant: after, n: 4}
+          - {variant: after, n: 5}
+          - {variant: after, n: 6}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -q findpython==0.9.0 && python -m pip list
+      - run: python probe/search.py
+        env:
+          VARIANT: ${{ matrix.variant }}
+          PYTHONIOENCODING: utf-8
+          PYTHONUNBUFFERED: "1"
+  manager:
+    name: Python install manager
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -q findpython==0.9.0 && python -m pip install -q --target pf-old pythonfinder && python -m pip install -q --target pf-new git+https://github.com/ItsLimitlezz/pythonfinder@store-placeholder
+      - run: python probe/manager.py
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUNBUFFERED: "1"
